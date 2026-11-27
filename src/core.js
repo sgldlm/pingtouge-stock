@@ -1,7 +1,7 @@
 /* ================= 平头哥进销存软件 · Pingtouge Inventory — 核心（用户端与管理后台共用） =================
    结构与 Pingtouge 一致：单文件网页应用 + version.json 热更新 + 可选 Supabase 云端（只通过 RPC 读写）。
    未配置云端时以“本机演示模式”运行（数据存于本机 localStorage），配置后自动切换为多人实时同步。 */
-const APP_VER='1.0.0',APP_BUILD=1;
+const APP_VER='1.1.0',APP_BUILD=2;
 const CFG=window.PTG_CONFIG||{};
 let SK=window.PTG_SESS||'sess';/* 用户端与管理后台各自保存登录状态 */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -124,7 +124,7 @@ function nextCode(role,except){const b=ROLES[role].code;const used=new Set(DB.al
 function roleOfCode(code){const m=/^(\d{6})(?:-(\d{1,3}))?$/.exec(String(code||'').trim());if(!m)return null;return ROLE_ORDER.find(k=>ROLES[k].code===m[1])||null}
 /* 门店：免费版 1 个，VIP 可关联 3 个或更多（平台后台调整） */
 /* 门店名额：初始 1 个；每个“门店开通码”（付款后由平台提供）增加 1 个；名额大于 1 即为 VIP */
-const plan=()=>{const p=Object.assign({limit:1},((typeof DB!=='undefined'&&DB.get('settings','app'))||{}).plan||{});p.limit=Math.max(1,+p.limit||1);p.vip=p.limit>1;return p};
+const plan=()=>({limit:10,vip:false}); /* 单公司内部仓库，不设置商业开通码 */
 const allWh=()=>DB.all('wh');
 const activeWh=()=>allWh().slice(0,plan().limit);
 const whActive=id=>activeWh().some(w=>w.id===id);
@@ -230,9 +230,9 @@ const SH_ST={pending:['待揽收','Awaiting pickup','b-grey'],picked:['已揽收
 const SH_FLOW=['pending','picked','transit','customs','delivering','delivered'];
 const stB=(M,s)=>{const x=M[s]||[s,s,'b-grey'];return `<span class="badge ${x[2]}">${L(x[0],x[1])}</span>`};
 function genNo(pre){const d=new Date();return pre+String(d.getFullYear()).slice(2)+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+Math.random().toString(36).slice(2,5).toUpperCase()}
-const lineTotal=it=>(+it.qty||0)*(+it.price||0);
+const lineTotal=it=>Math.round((+it.qty||0)*(+it.price||0)*100)/100;
 /* 单据合计 = 商品金额 + 对方承担的运费（销售单）+ 附加费用（采购单：运费、清关费、其他） */
-const docTotal=d=>(d.items||[]).reduce((a,i)=>a+lineTotal(i),0)+(d.frt&&d.frt.payer==='cus'?(+d.frt.amt||0):0)+(d.fees||[]).reduce((a,f)=>a+(+f.amt||0),0);
+const docTotal=d=>Math.round(((d.items||[]).reduce((a,i)=>a+lineTotal(i),0)+(d.frt&&d.frt.payer==='cus'?(+d.frt.amt||0):0)+(d.fees||[]).filter(f=>!d.sup||f.payTo!=='separate').reduce((a,f)=>a+(+f.amt||0),0))*100)/100;
 const itemsTotal=d=>(d.items||[]).reduce((a,i)=>a+lineTotal(i),0);
 
 /* ---------- 物流：承运商与官网查询地址 ---------- */

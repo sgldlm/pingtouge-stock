@@ -95,7 +95,7 @@ const Alerts={
       if(k==='msg'){if(show&&!d.rc&&(!d.mem||d.mem.includes(S.me.id))&&!(S.view==='chat_room'&&S.chId===d.ch)&&Date.now()-d.t<60e3){const c=chGet(d.ch);const at=(d.at||[]).includes(S.me.id)||(d.at||[]).includes('all');
         const txt=(c&&c.type!=='dm'?chName(c)+' · ':'')+userName(d.by)+'：'+(d.voice?L('[语音]','[Voice]')+(d.text?' '+d.text:''):d.img?L('[图片]','[Photo]'):d.loc?L('[位置]','[Location]'):d.text);banner({ic:'chat',c:at?'var(--red)':'var(--green)',zh:(at?'[有人@你] ':'')+txt,en:(at?'[Mentioned] ':'')+txt,go:['chat_room',{ch:d.ch}]})}return}const _add=this.add.bind(this);const self={add:(n,s)=>{n.t=show?Date.now():(d.u||d.t);_add(n,s)}};
       if(k==='so'&&d.status==='submitted'&&own('so_fin'))self.add({key:'so'+d.id+'f'+(d.u||''),ic:'calc',c:'var(--purple)',zh:`销售单 ${d.no} 待财务审核（${d.pay==='credit'?'赊账':'现款'}）· ${pnL(d.cus,'zh')}`,en:`Order ${d.no} needs finance review (${d.pay==='credit'?'credit':'cash'})`,go:['so_view',{id:d.id}]},show);
-      if(k==='so'&&d.status==='credit_gm'&&S.me.role==='gm')self.add({key:'so'+d.id+'g',ic:'calc',c:'var(--red)',zh:`赊账销售单 ${d.no} 待您审批 · ${pnL(d.cus,'zh')}`,en:`Credit order ${d.no} needs your approval`,go:['so_view',{id:d.id}]},show);
+      if(k==='so'&&d.status==='credit_gm'&&['gm','ops'].includes(S.me.role))self.add({key:'so'+d.id+'g',ic:'calc',c:'var(--red)',zh:`赊账销售单 ${d.no} 待您审批 · ${pnL(d.cus,'zh')}`,en:`Credit order ${d.no} needs your approval`,go:['so_view',{id:d.id}]},show);
       if(k==='so'&&d.status==='rejected'&&d.by===S.me.id)self.add({key:'so'+d.id+'r'+(d.u||''),ic:'x',c:'var(--red)',zh:`销售单 ${d.no} 被驳回：${d.rj||''}`,en:`Order ${d.no} rejected: ${d.rj||''}`,go:['so_view',{id:d.id}]},show);
       if(k==='so'&&d.status==='approved'&&can('so_ship')&&pf.order)self.add({key:'so'+d.id+'s',ic:'cart',c:'var(--gold)',zh:`销售单 ${d.no} 已审核，待出库 · ${pnL(d.cus,'zh')}`,en:`Order ${d.no} approved — ready to ship · ${pnL(d.cus,'en')}`,go:['so_view',{id:d.id}]},show);
       if(k==='so'&&d.status==='approved'&&d.by===S.me.id&&pf.order)self.add({key:'so'+d.id+'ok',ic:'check',c:'var(--green)',zh:`销售单 ${d.no} 已审核通过，仓库将出库`,en:`Order ${d.no} approved — the warehouse will ship`,go:['so_view',{id:d.id}]},show);
@@ -217,7 +217,7 @@ V.home=()=>{const me=S.me,r=me.role;const today=dayStart();
   if(r==='gm'||r==='sales')stats=statT('g',numK(sales),L('今日销售额','Sales today'),"go('report')",1)+statT('',toShip,L('待出库','To ship'),"S.docSeg='so';S.docF='approved';tab('docs')")+statT(low?'y':'',low,L('库存不足','Low stock'),"S.stF='low';tab('stock')");
   else if(r==='buyer')stats=statT('g',DB.all('po').filter(p=>p.status==='ordered').length,L('在途采购','Open POs'),"S.docSeg='po';S.docF='ordered';tab('docs')")+statT('',transit,L('物流在途','In transit'),"tab('logi')")+statT(low?'y':'',low,L('库存不足','Low stock'),"S.stF='low';tab('stock')");
   else if(r==='keeper')stats=statT('g',toRecv,L('待入库','To receive'),"go('recv_pick')")+statT('',toShip,L('待出库','To ship'),"S.docSeg='so';S.docF='approved';tab('docs')")+statT(low?'y':'',low,L('库存不足','Low stock'),"S.stF='low';tab('stock')");
-  else if(r==='acct')stats=statT('g',numK(F.arBal),L('应收余额','Receivable'),"S.finSeg='ar';tab('fin')",1)+statT('',numK(F.apBal),L('应付余额','Payable'),"S.finSeg='ap';tab('fin')")+statT(F.unverN?'y':'',F.unverN,L('待核对收款','To verify'),"S.finSeg='book';tab('fin')");
+  else if(r==='acct')stats=statT('g',numK(F.arBal),L('应收余额','Receivable'),"S.finSeg='ar';tab('fin')",1)+statT('',numK(F.apBal),L('应付余额','Payable'),"S.finSeg='ap';tab('fin')")+statT(F.unverN?'y':'',F.unverN,L('待核对资金','To verify funds'),"S.finSeg='book';tab('fin')");
   else stats=statT('g',numK(F.rcvToday),L('今日收款','Received today'),"S.finSeg='book';tab('fin')",1)+statT(F.apprN?'y':'',F.apprN,L('待付款','To pay'),"S.finSeg='ap';tab('fin')")+statT('',numK(F.payMonth),L('本月付款','Paid this month'),"S.finSeg='book';tab('fin')");
   const todo=[];
   if(own('att')&&!attTodayDone()&&new Date().getHours()<20)todo.unshift(['pin',L('今天还没有上班打卡','You have not checked in today'),S.me.role==='field'?"tab('att')":"go('att')",'#0E7C86']);
@@ -526,15 +526,15 @@ V.exp=()=>{const seg=S.expSeg||(expTodo()?'todo':'mine');const all=DB.all('exp')
      <div style="text-align:right;flex:none"><b data-notr>${money(e.amt)}</b><div>${stB(EXP_ST,e.status)}</div></div></div></div>`).join('')||emptyBox('receipt',L('暂无费用记录','No expenses'))}</div></div>`};
 function expNew(){S.ex={cat:S.me.role==='field'?'field':'office',amt:'',note:'',photo:'',thumb:'',special:false};expForm()}
 function expForm(){const e=S.ex;openSheet(`<div class="sh">${L('新增费用 / 报销','New expense / claim')}</div>
-  <div class="fld"><label>${L('类别','Category')}</label><div class="chips wrap" id="exC">${Object.keys(EXP_C).map(k=>`<span class="chip ${e.cat===k?'on':''}" onclick="S.ex.cat='${k}';$$('#exC .chip').forEach(c=>c.classList.remove('on'));this.classList.add('on')">${expName(k)}</span>`).join('')}</div></div>
+  <div class="fld"><label>${L('类别','Category')}</label><div class="chips wrap" id="exC">${Object.keys(EXP_C).map(k=>`<span class="chip ${e.cat===k?'on':''}" onclick="S.ex.cat='${k}';$$('#exC .chip').forEach(c=>c.classList.remove('on'));this.classList.add('on');expForm()">${expName(k)}</span>`).join('')}</div></div>
   <div class="fld"><label>${L('金额','Amount')} (${esc(CUR())} ${baseIso()})</label><input class="inp" type="number" inputmode="decimal" style="background:var(--card);font-size:20px;font-weight:800" value="${e.amt}" oninput="S.ex.amt=this.value;$('#exS').style.display=(+this.value>expLimit())?'':'none'"><div class="xs red" id="exS" style="display:${+e.amt>expLimit()?'':'none'};margin-top:4px">${L(`超过 ${money(expLimit())}，需要总经理或运营经理审批`,`Over ${money(expLimit())}: needs GM / operations approval`)}</div></div>
   <div class="fld"><label>${L('用途说明（必填）','What for (required)')}</label><input class="inp" style="background:var(--card)" value="${esc(e.note)}" placeholder="${L('如：拜访库马西客户打车费','e.g. taxi to a customer in Kumasi')}" oninput="S.ex.note=this.value"></div>
   <div class="row gap" style="margin-top:12px;align-items:center"><div class="ph" id="exPh" onclick="pickImage2(1280,(u,t)=>{S.ex.photo=u;S.ex.thumb=t;$('#exPh').innerHTML='<img src=&quot;'+t+'&quot;>'},true)">${e.thumb?`<img src="${esc(e.thumb)}">`:ic('camera')}</div><span class="sm muted">${L('拍发票 / 收据（建议）','Photo of the receipt (recommended)')}</span></div>
   <label class="row gap" style="margin-top:12px"><input type="checkbox" ${e.special?'checked':''} onchange="S.ex.special=this.checked" style="width:20px;height:20px;accent-color:#0B7A4B"><span class="sm b">${L('特殊费用（需总经理或运营经理审批）','Special expense (needs GM / operations approval)')}</span></label>
   <button class="bigbtn" style="width:100%;margin-top:16px" onclick="expSave()">${L('提交','Submit')}</button>`)}
 function expSave(){const e=S.ex;const amt=+e.amt;if(!(amt>0))return toast(L('请填写金额','Enter the amount'));if((e.note||'').trim().length<2)return toast(L('请填写用途说明','Say what it was for'));
-  const sp=!!e.special||amt>expLimit();DB.put('exp',{cat:e.cat,amt:Math.round(amt*100)/100,note:e.note.trim(),photo:e.photo,thumb:e.thumb,special:sp,status:'submitted',t:Date.now()});
-  closeSheet(true);toast(sp?L('已提交，等待总经理或运营经理审批','Submitted — waiting for GM / operations approval'):L('已提交，等待会计入账','Submitted — waiting for the accountant'),false);S.expSeg='mine';render(false)}
+  const sp=!!e.special||amt>expLimit();DB.put('exp',{cat:e.cat,amt:Math.round(amt*100)/100,note:e.note.trim(),photo:e.photo,thumb:e.thumb,special:sp,costNature:e.costNature||'',saleRef:e.saleRef||'',status:'submitted',t:Date.now()});
+  closeSheet(true);toast(sp?L('已提交，等待总经理或运营经理审批','Submitted — waiting for GM / operations approval'):L('已提交，等待独立主管批准','Submitted — waiting for independent approval'),false);S.expSeg='mine';render(false)}
 function expView(id){const e=DB.get('exp',id);if(e.by===S.me.id&&e.status==='rejected'&&!e.seen)DB.put('exp',{...e,seen:true},{quiet:true});const act=expAct(e);
   const line=(t,o)=>o?`<div class="xs muted" style="margin-top:4px">${ic('check',12)} ${t}：${esc(userName(o.by))} · ${fdate(o.t)}${o.note?' · '+esc(o.note):''}${o.ref?' · '+esc(o.ref):''}</div>`:'';
   openSheet(`<div class="row between"><div class="sh">${expName(e.cat)}</div>${stB(EXP_ST,e.status)}</div><div class="sm muted">${esc(userName(e.by))} · ${fdate(e.t)}</div>
@@ -625,7 +625,7 @@ V.work=()=>{const t=[];const b=n=>n?`<span class="badge b-red" style="position:a
   return `<div class="pad" style="padding-top:16px"><div class="ptitle">${L('工作台','Work')}</div><div class="wtiles" style="margin-top:14px">${t.join('')}</div></div>`};
 /* 空白开始：没有商品时的引导 */
 function startBox(){const cp=canProd();return `<div class="box" style="margin-top:14px;text-align:center;padding:26px 18px"><div style="font-size:40px">📦</div><div class="b" style="font-size:18px;margin-top:6px">${L('还没有商品','No items yet')}</div>
-  <div class="sm muted" style="margin-top:6px;line-height:1.7">${cp?L('先建好商品分类（如：摩托车、配件、手机），再添加商品，可同时录入现有库存数量。','Set up categories (e.g. motorcycles, parts, phones), then add items with the quantity you have now.'):L('请采购主管或总经理先添加商品。','Ask purchasing or the GM to add items first.')}</div>
+  <div class="sm muted" style="margin-top:6px;line-height:1.7">${cp?L('先建好商品分类（如：摩托车、配件、手机），再添加商品，期初数量由库管盘点、会计复核、主管批准后入账。','Set up categories (e.g. motorcycles, parts, phones), then add items with the quantity you have now.'):L('请采购主管或总经理先添加商品。','Ask purchasing or the GM to add items first.')}</div>
   ${cp?`<button class="bigbtn" style="width:100%;margin-top:16px" onclick="prodEdit()">${ic('plus',18)} ${L('添加第一个商品','Add your first item')}</button>
   <div class="row gap" style="margin-top:10px"><button class="bigbtn ghost" style="flex:1;height:46px;font-size:14px" onclick="catSheet()">${ic('box',16)} ${L('商品分类','Categories')}</button><button class="bigbtn ghost" style="flex:1;height:46px;font-size:14px" onclick="prodImport()">${ic('upload',16)} ${L('批量导入','Bulk import')}</button></div>`:''}</div>`}
 /* 总经理：开始使用清单（全部完成后自动隐藏） */
@@ -633,7 +633,7 @@ function setupBox(){const s=DB.get('settings','app')||{};const done=LS.get('setu
   const steps=[[!!(s.co&&(s.co.zh||s.co.en)),L('填写公司名称与结算货币','Company name & currency'),"go('m_settings')"],
    [allWh().some(w=>w.n&&(w.n.zh||w.n.en)&&nm(w.n)!=='总店'&&nm(w.n)!=='Main store'),L('设置门店名称','Name your store'),"go('m_stores')"],
    [catList().length>0,L('建立商品分类（如：摩托车、手机）','Create categories (e.g. motorcycles, phones)'),"catSheet()"],
-   [DB.all('products').length>0,L('添加商品并录入现有库存','Add items with current stock'),"prodEdit()"],
+   [DB.all('products').length>0,L('添加商品，库管另行盘点期初库存','Add items with current stock'),"prodEdit()"],
    [DB.all('partners').some(p=>p.type==='sup'),L('添加供应商','Add suppliers'),"go('m_partners',{t:'sup'})"],
    [DB.all('partners').some(p=>p.type==='cus'),L('添加客户','Add customers'),"go('m_partners',{t:'cus'})"],
    [DB.all('users').some(u=>u.role!=='gm'&&u.name&&nmP(u.name)!==roleName(u.role))||LS.get('setupUsers',0),L('设置各部门人员姓名与密码','Set staff names & passwords'),"LS.set('setupUsers',1);go('m_users')"]];
@@ -648,7 +648,7 @@ function deptBoard(F,x){const card=(role,lines,fn)=>`<div class="box dcard ${rol
    ${card('buyer',[[L('本月采购额','Purchases, month'),numK(poM)],[L('在途采购单','Open POs'),x.toRecv],[L('库存不足','Low stock'),x.low,x.low?'red':'']],"S.docSeg='po';S.docF='all';tab('docs')")}
    ${card('sales',[[L('今日销售额','Sales today'),numK(x.sales)],[L('待出库','To ship'),x.toShip],[L('销售草稿','Drafts'),DB.all('so').filter(s=>s.status==='draft').length]],"S.docSeg='so';S.docF='all';tab('docs')")}
    ${card('keeper',[[L('待入库 / 待出库','To receive / ship'),x.toRecv+' / '+x.toShip],[L('待审盘点','Counts to review'),x.tk,x.tk?'red':''],[L('物流异常','Exceptions'),x.exc,x.exc?'red':'']],"tab('stock')")}
-   ${card('acct',[[L('应收余额','Receivable'),numK(F.arBal)],[L('应付余额','Payable'),numK(F.apBal)],[L('待核对收款','To verify'),F.unverN,F.unverN?'red':'']],"S.finSeg='ar';tab('fin')")}
+   ${card('acct',[[L('应收余额','Receivable'),numK(F.arBal)],[L('应付余额','Payable'),numK(F.apBal)],[L('待核对资金','To verify funds'),F.unverN,F.unverN?'red':'']],"S.finSeg='ar';tab('fin')")}
    ${card('cashier',[[L('今日收款','Received today'),numK(F.rcvToday)],[L('待付款','To pay'),F.apprN,F.apprN?'red':''],[L('资金余额','Cash balance'),numK(F.cash)]],"S.finSeg='book';tab('fin')")}
   </div>`}
 function mvRow(m){const p=P_(m.pid);return `<div class="li" onclick="go('product',{id:'${m.pid}'})"><span class="badge ${(MV[m.type]||[0,0,'b-grey'])[2]}" style="min-width:64px;justify-content:center">${mvName(m.type)}</span>
@@ -758,7 +758,7 @@ V.docs=()=>{const segs=[];const dv=can('docs_view');if(can('po')||can('po_recv')
   if(can('pr')||can('sr')||can('pr_exec')||can('sr_exec'))segs.push(['ret',L('退货','Returns')]);if(can('take')||own('tk_fin')||can('tk_final'))segs.push(['take',L('盘点','Counts')]);
   if(!segs.length)return emptyBox('doc',L('没有可查看的单据','No documents'));if(!segs.some(s=>s[0]===S.docSeg))S.docSeg=(can('so_ship')&&!can('po_recv'))||own('so_fin')?'so':segs[0][0];const seg=S.docSeg;
   let body='',add='';
-  if(seg==='po'){const st=['all','draft','ordered','received','done'];if(!st.includes(S.docF))S.docF='all';
+  if(seg==='po'){const st=['all','draft','pending','ordered','received','done','rejected'];if(!st.includes(S.docF))S.docF='all';
     const l=DB.all('po').filter(d=>S.docF==='all'||d.status===S.docF).sort((a,b)=>b.t-a.t);
     add=can('po')?`<button class="pill g" onclick="go('po_new')">${ic('plus',16)} ${L('新建采购单','New PO')}</button>`:can('po_recv')?`<button class="pill g" onclick="go('recv_pick')">${ic('in',16)} ${L('采购入库','Receive')}</button>`:'';
     body=`<div class="chips">${st.map(k=>`<span class="chip ${S.docF===k?'on':''}" onclick="S.docF='${k}';render(false)">${k==='all'?L('全部','All'):L(PO_ST[k][0],PO_ST[k][1])} <span class="n">${k==='all'?DB.all('po').length:DB.all('po').filter(d=>d.status===k).length}</span></span>`).join('')}</div><div style="margin-top:12px">${l.map(d=>docCard('po',d)).join('')||emptyBox('doc',L('暂无采购单','No purchase orders'))}</div>`}
@@ -790,7 +790,7 @@ V.po_new=()=>{if(!S.form||S.form.kind!=='po'||S.form._v!==S.params.id+'|'+S.para
    <div class="sec-h" style="margin-bottom:0">${L('采购商品','Items')} <span class="sm muted">${F.items.length}</span></div>${itemsEditor('po')}
    ${poFeesEditor()}
    <div class="fld"><label>${L('备注','Note')}</label><textarea class="inp" oninput="S.form.note=this.value">${esc(nm(F.note))}</textarea></div></div>
-  <div class="bbar"><div class="total"><span class="l">${L('合计','Total')}</span><span class="v" id="ftotal" data-notr>${moneyBase(docTotal(F))}</span></div><button class="bigbtn ghost" onclick="savePO('draft')">${L('存草稿','Save draft')}</button><button class="bigbtn" onclick="savePO('ordered')">${L('提交下单','Place order')}</button></div>`};
+  <div class="bbar"><div class="total"><span class="l">${L('合计','Total')}</span><span class="v" id="ftotal" data-notr>${moneyBase(docTotal(F))}</span></div><button class="bigbtn ghost" onclick="savePO('draft')">${L('存草稿','Save draft')}</button><button class="bigbtn" onclick="savePO('ordered')">${L('提交采购审批','Submit PO for approval')}</button></div>`};
 /* 采购附加费用：运费、清关费、其他（本币），计入应付和商品到岸成本；可从运费计算器带入 */
 const FEE_K={freight:['运费','Freight'],clear:['清关费','Clearance'],other:['其他费用','Other']};
 const feeName=f=>(f.n?f.n:L(FEE_K[f.k||'other'][0],FEE_K[f.k||'other'][1]));
@@ -813,18 +813,18 @@ function avgCost(pid){if(_acV!==DB.ver){_acV=DB.ver;_acM={}}if(pid in _acM)retur
   DB.all('moves').forEach(m=>{if(m.pid!==pid||m.qty<=0)return;if(m.type==='po_in'){const c=m.uc!=null?+m.uc:(+p.cost||0);q+=m.qty;v+=m.qty*c}else if(m.type==='init'){q+=m.qty;v+=m.qty*(+p.cost||0)}});
   return _acM[pid]=q>0?v/q:(+p.cost||0)}
 function savePO(st){const F=S.form;if(!F.sup)return toast(L('请选择供应商','Choose a supplier'));const items=F.items.filter(i=>+i.qty>0);if(!items.length)return toast(L('请添加商品','Add at least one item'));
-  const d=DB.put('po',{...F,kind:undefined,_v:undefined,fees:(F.fees||[]).filter(f=>+f.amt>0).map(f=>({k:f.k,n:f.n||'',amt:+f.amt})),items:items.map(i=>({...i,qty:+i.qty,price:+i.price,recv:+i.recv||0})),status:st,no:F.no||genNo('PO'),t:F.t||Date.now()});S.form=null;
-  toast(st==='draft'?L('草稿已保存','Draft saved'):S.online?L('已下单','Order placed'):L('已暂存本机，联网后自动提交','Saved offline — will submit when online'));finish('po_view',{id:d.id})}
+  const d=DB.put('po',{...F,kind:undefined,_v:undefined,fees:(F.fees||[]).filter(f=>+f.amt>0).map(f=>({k:f.k,n:f.n||'',amt:+f.amt,payTo:f.payTo||'supplier',partner:f.partner||''})),items:items.map(i=>({...i,qty:+i.qty,price:+i.price,recv:+i.recv||0})),status:st,no:F.no||genNo('PO'),t:F.t||Date.now()});S.form=null;
+  toast(st==='draft'?L('草稿已保存','Draft saved'):S.online?L('已提交采购审批','Submitted for approval'):L('已暂存本机，联网后自动提交','Saved offline — will submit when online'));finish('po_view',{id:d.id})}
 function steps(flow,cur,M){const i=flow.indexOf(cur);return `<div class="steps">${flow.map((s,k)=>`<div class="st ${k<=i?'ok':''}"><b>${k<i?'✓':k+1}</b>${L(M[s][0],M[s][1])}</div>`).join('')}</div>`}
 V.po_view=()=>{const d=DB.get('po',S.params.id);if(!d)return hdr('')+emptyBox('doc',L('单据不存在','Not found'));const feeBox=(d.fees||[]).length?`<div class="box"><h4>${L('附加费用（计入商品到岸成本）','Extra costs (in landed cost)')}</h4>${d.fees.map(f=>`<div class="row between sm" style="margin-top:6px"><span>${esc(feeName(f))}</span><b data-notr>${money(f.amt)}</b></div>`).join('')}<div class="xs muted" style="margin-top:6px">${L('按商品金额比例分摊：每 1 元货款分摊 ','Spread by value: each 1.00 of goods carries ')}${(landK(d)-1).toFixed(3)}</div></div>`:'';
   const grns=DB.all('grn').filter(g=>g.po===d.id);const shs=DB.all('ships').filter(s=>s.ref===d.id);const acts=[];
-  if(d.status==='draft'&&can('po')){acts.push(`<button class="bigbtn ghost" onclick="S.form=null;go('po_new',{id:'${d.id}'})">${L('编辑','Edit')}</button>`,`<button class="bigbtn" onclick="setSt('po','${d.id}','ordered')">${L('提交下单','Place order')}</button>`)}
+  if(['draft','rejected'].includes(d.status)&&can('po')){acts.push(`<button class="bigbtn ghost" onclick="S.form=null;go('po_new',{id:'${d.id}'})">${L('编辑','Edit')}</button>`,`<button class="bigbtn" onclick="setSt('po','${d.id}','ordered')">${L('提交采购审批','Submit PO for approval')}</button>`)}
   if(d.status==='ordered'&&can('po_recv'))acts.push(`<button class="bigbtn" onclick="S.form=null;go('recv',{id:'${d.id}'})">${ic('in',18)} ${L('采购入库','Receive')}</button>`);
   if(d.status==='received'&&can('po'))acts.push(`<button class="bigbtn" onclick="setSt('po','${d.id}','done')">${L('完成订单','Complete')}</button>`);
   if(['received','done'].includes(d.status)&&can('pr')&&grns.length)acts.push(`<button class="bigbtn ghost" onclick="S.form=null;go('pr_new',{grn:'${grns[0].id}'})">${ic('ret',18)} ${L('采购退货','Return')}</button>`);
   if(d.status==='ordered'&&can('po')&&!acts.length)acts.push(`<button class="bigbtn ghost" onclick="setSt('po','${d.id}','cancel')">${L('取消订单','Cancel order')}</button>`);
   return hdr(L('采购单','Purchase order'),`<button class="icbtn" onclick="copyText('${d.no}')">${ic('copy')}</button>`)+`<div class="pad">
-   <div class="box" style="margin-top:6px"><div class="row between"><div class="b" style="font-size:18px" data-notr>${esc(d.no)}</div>${stB(PO_ST,d.status)}</div>${d.status!=='cancel'?steps(['draft','ordered','received','done'],d.status,PO_ST):''}
+   <div class="box" style="margin-top:6px"><div class="row between"><div class="b" style="font-size:18px" data-notr>${esc(d.no)}</div>${stB(PO_ST,d.status)}</div>${d.status!=='cancel'?steps(['draft','pending','ordered','received','done'],d.status,PO_ST):''}
     <div class="kv" style="margin-top:14px"><div><div class="l">${L('供应商','Supplier')}</div><div class="v">${esc(ptName(d.sup))}</div></div><div><div class="l">${L('入库仓库','Warehouse')}</div><div class="v">${esc(whName(d.wh))}</div></div>
     <div><div class="l">${L('制单人','Created by')}</div><div class="v">${esc(userName(d.by))}</div></div><div><div class="l">${L('日期','Date')}</div><div class="v">${fdate(d.t)}</div></div></div>
     ${nm(d.note)?`<div class="note-y" style="margin-top:12px">${esc(nm(d.note))}</div>`:''}${d._q?`<div class="note-y" style="margin-top:12px">${ic('cloud',15)} ${L('暂存本机，联网后自动提交','Saved on this phone — submits when online')}</div>`:''}</div>
@@ -937,7 +937,7 @@ function saveSO(st){const F=S.form;if(!F.cus)return toast(L('请选择客户','C
 V.so_view=()=>{const d=DB.get('so',S.params.id);if(!d)return hdr('')+emptyBox('doc',L('单据不存在','Not found'));const shs=DB.all('ships').filter(s=>s.ref===d.id);const rets=DB.all('sr').filter(r=>r.so===d.id);const acts=[];
   if(d.status==='rejected'&&can('so'))acts.push(`<button class="bigbtn" onclick="S.form=null;go('so_new',{id:'${d.id}'})">${L('修改后重新提交','Edit & resubmit')}</button>`);
   if(d.status==='submitted'&&own('so_fin'))acts.push(`<button class="bigbtn" onclick="soFin('${d.id}')">${ic('calc',18)} ${d.pay==='credit'?L('赊账审核','Review credit'):L('确认收款','Confirm payment')}</button>`);
-  if(d.status==='credit_gm'&&S.me.role==='gm')acts.push(`<button class="bigbtn" onclick="soGm('${d.id}')">${ic('check',18)} ${L('审批赊账','Approve credit')}</button>`);
+  if(d.status==='credit_gm'&&['gm','ops'].includes(S.me.role))acts.push(`<button class="bigbtn" onclick="soGm('${d.id}')">${ic('check',18)} ${L('审批赊账','Approve credit')}</button>`);
   if(d.status==='draft'&&can('so'))acts.push(`<button class="bigbtn ghost" onclick="S.form=null;go('so_new',{id:'${d.id}'})">${L('编辑','Edit')}</button>`,`<button class="bigbtn" onclick="setSt('so','${d.id}','submitted')">${L('提交','Submit')}</button>`);
   if(d.status==='approved'&&can('so_ship'))acts.push(`<button class="bigbtn" onclick="shipSheet('${d.id}')">${ic('out',18)} ${L('确认发货','Confirm shipment')}</button>`);
   if(['submitted','credit_gm'].includes(d.status)&&can('so')&&d.by===S.me.id)acts.push(`<button class="bigbtn ghost" onclick="setSt('so','${d.id}','draft')">${L('撤回修改','Withdraw')}</button>`);
@@ -983,7 +983,7 @@ function soFinOk(id){const d=DB.get('so',id);if(d.status!=='submitted')return to
   if(ref.length<2)return toast(L('请填写','Enter the ')+refLabel(m));
   DB.put('fin',{type:'rcv',ref:id,refKind:'so',amount:+amt.toFixed(2),method:m,note:ref,pref:ref,status:'verified',t:Date.now()});
   DB.put('so',{...d,status:'approved',fin:{by:S.me.id,t:Date.now(),note:L('已收 ','received ')+money(amt)}});closeSheet(true);toast(L('已确认收款，仓库可以出库了','Payment confirmed — the warehouse can ship'),false);render(false)}
-function soGm(id){const d=DB.get('so',id);if(S.me.role!=='gm'||d.status!=='credit_gm')return;
+function soGm(id){const d=DB.get('so',id);if(!['gm','ops'].includes(S.me.role)||d.status!=='credit_gm')return;
   openSheet(`<div class="sh">${L('审批赊账','Approve credit')}</div>${soHead(d)}${d.fin?`<div class="note-g" style="margin-top:10px">${L('财务意见：','Finance: ')}${esc(userName(d.fin.by))} · ${esc(d.fin.note||L('同意','approved'))}</div>`:''}
    <div class="fld"><label>${L('审批意见','Comment')}</label><input class="inp" id="sgN" style="background:var(--card)"></div>
    <div class="row gap" style="margin-top:14px"><button class="bigbtn dark" style="flex:1" onclick="soReject('${id}')">${L('驳回','Reject')}</button><button class="bigbtn" style="flex:1" onclick="soGmOk('${id}')">${ic('check',18)} ${L('批准赊账','Approve')}</button></div>`)}
@@ -1081,7 +1081,7 @@ V.fin=()=>{if(S.params&&S.params.seg){S.finSeg=S.params.seg;S.params={}}const se
       <div style="flex:1;min-width:0"><div class="b sm one">${f.refKind==='open'?L('期初资金','Opening balance'):(f.type==='rcv'?L('收款','Receipt'):L('付款','Payment'))+' · <span data-notr>'+esc(d.no||'')+'</span> · '+esc(ptName(d.cus||d.sup))}</div><div class="xs muted one">${pmName(f.method)} · ${fdate(f.pt||f.t)} · ${stB(FN_ST,f.status)}</div></div>
       <b class="${f.type==='rcv'?'green':'red'}" data-notr style="white-space:nowrap">${f.type==='rcv'?'+':'−'}${money(f.amount)}</b></div>`}).join('')||emptyBox('calc',L('暂无收付款','No entries yet'))}</div>`}
   return `<div class="pad" style="padding-top:16px"><div class="row between"><div class="ptitle">${L('财务','Finance')}</div><div class="row" style="gap:8px">${curBtn()}</div></div>
-   <div class="stats">${statT('g',numK(F.arBal),L('应收余额','Receivable'),"S.finSeg='ar';render(false)",1)}${statT('',numK(F.apBal),L('应付余额','Payable'),"S.finSeg='ap';render(false)")}${statT(F.unverN||F.apprN?'y':'',can('fin_pay')&&S.me.role==='cashier'?F.apprN:F.unverN,can('fin_pay')&&S.me.role==='cashier'?L('待付款','To pay'):L('待核对收款','To verify'),"S.finSeg='"+(S.me.role==='cashier'?'ap':'book')+"';render(false)")}</div>
+   <div class="stats">${statT('g',numK(F.arBal),L('应收余额','Receivable'),"S.finSeg='ar';render(false)",1)}${statT('',numK(F.apBal),L('应付余额','Payable'),"S.finSeg='ap';render(false)")}${statT(F.unverN||F.apprN?'y':'',can('fin_pay')&&S.me.role==='cashier'?F.apprN:F.unverN,can('fin_pay')&&S.me.role==='cashier'?L('待付款','To pay'):L('待核对资金','To verify funds'),"S.finSeg='"+(S.me.role==='cashier'?'ap':'book')+"';render(false)")}</div>
    <div class="xs muted" style="margin:10px 2px 0">${L('金额单位','Amounts in')} <b data-notr>${esc(CUR())} ${dispIso()}</b></div><div class="seg">${[['ar',L('应收','Receivable')],['ap',L('应付','Payable')],['book',L('资金日记账','Cash book')]].map(([k,t])=>`<button class="${seg===k?'on':''}" onclick="S.finSeg='${k}';S.finF='open';render(false)">${t}</button>`).join('')}</div>${body}</div>`};
 function arSheet(id){const s=DB.get('so',id);const x=arOf(s);
   openSheet(`<div class="row between"><div class="sh" data-notr>${esc(s.no)}</div>${stB(SO_ST,s.status)}</div><div class="sm muted">${esc(ptName(s.cus))} · ${fdate(s.t)}</div>
@@ -1089,8 +1089,8 @@ function arSheet(id){const s=DB.get('so',id);const x=arOf(s);
    <div class="box" style="padding:6px 16px">${x.fs.map(f=>`<div class="li" style="cursor:default"><div style="flex:1;min-width:0"><div class="b sm">${pmName(f.method)} · <span data-notr>${money(f.amount)}</span></div><div class="xs muted">${fdate(f.t)} · ${L('出纳','Cashier')} ${esc(userName(f.by))}${f.vby?' · '+L('会计','Accountant')+' '+esc(userName(f.vby)):''}${nm(f.note)?' · '+esc(nm(f.note)):''}</div></div>
      ${f.status==='recorded'&&can('fin_verify')?`<button class="pill g" onclick="finVerify('${f.id}','${id}')">${L('核对','Verify')}</button>`:stB(FN_ST,f.status)}</div>`).join('')||`<div class="sm muted" style="padding:10px 0">${L('还没有收款记录','No receipts yet')}</div>`}</div>
    ${can('fin_receive')&&x.bal>0.005?`<div class="sec-h" style="margin-top:16px">${L('登记收款','Record receipt')}</div><div class="row gap"><input class="inp" id="rcA" type="number" inputmode="decimal" value="${(+x.bal).toFixed(2)}" style="background:var(--card)"><span class="b" data-notr>${esc(baseIso())}</span></div>
-     <div class="chips wrap" style="margin-top:10px">${Object.keys(PM).map((k,i)=>`<span class="chip ${i?'':'on'}" data-m="${k}" onclick="pmPick(this,'#rcN',false)">${pmName(k)}</span>`).join('')}</div>
-     <input class="inp" id="rcN" style="margin-top:10px;background:var(--card)" placeholder="${refLabel('cash')}${L('（可选）',' (optional)')}">
+     <div class="chips wrap" style="margin-top:10px">${Object.keys(PM).map((k,i)=>`<span class="chip ${i?'':'on'}" data-m="${k}" onclick="pmPick(this,'#rcN',true)">${pmName(k)}</span>`).join('')}</div>
+     <input class="inp" id="rcN" style="margin-top:10px;background:var(--card)" placeholder="${refLabel('cash')}${L('（必填）',' (required)')}">
      <button class="bigbtn" style="width:100%;margin-top:14px" onclick="finRecv('${id}')">${ic('check',18)} ${L('确认收款','Confirm receipt')}</button>`:''}
    ${!can('fin_receive')&&x.bal>0.005&&can('fin')?`<div class="note-y" style="margin-top:12px">${L('收款由出纳登记，会计负责核对。','The cashier records receipts; the accountant verifies them.')}</div>`:''}`)}
 function finRecv(id){const s=DB.get('so',id);const x=arOf(s);const amt=+$('#rcA').value;if(!(amt>0))return toast(L('请输入收款金额','Enter an amount'));if(amt>x.bal+0.005)return toast(L('超过未收余额','More than the balance'));
@@ -1111,13 +1111,13 @@ function apSheet(id){const p=DB.get('po',id);const x=apOf(p);const me=S.me.role;
     if(f.status==='req'&&me==='gm')b+=`<button class="pill g" onclick="payGm('${f.id}')">${L('审批','Review')}</button>`;
     if(f.status==='approved'&&can('fin_pay'))b+=`<button class="pill g" onclick="finPaySheet('${f.id}')">${L('付款','Pay')}</button>`;
     if(f.status==='approved'&&me==='gm')b+=`<button class="pill w" style="margin-left:6px" onclick="payUnapprove('${f.id}')">${L('撤销批准','Undo approval')}</button>`;
-    if(['req','rejected'].includes(f.status)&&(me==='acct'||me==='gm'))b+=`${f.status==='rejected'?`<button class="pill g" onclick="payReqSheet('${id}','${f.id}')">${L('修改后重新提交','Edit & resubmit')}</button>`:''}<button class="pill w" style="margin-left:6px" onclick="finVoid('${f.id}','${id}')">${L('撤回','Withdraw')}</button>`;
+    if(['req','rejected'].includes(f.status)&&me==='acct')b+=`${f.status==='rejected'?`<button class="pill g" onclick="payReqSheet('${id}','${f.id}')">${L('修改后重新提交','Edit & resubmit')}</button>`:''}<button class="pill w" style="margin-left:6px" onclick="finVoid('${f.id}','${id}')">${L('撤回','Withdraw')}</button>`;
     return b||stB(FN_ST,f.status)};
   openSheet(`<div class="row between"><div class="sh" data-notr>${esc(p.no)}</div>${stB(PO_ST,p.status)}</div><div class="sm muted">${esc(ptName(p.sup))} · ${fdate(p.t)}</div>
    <div class="kv" style="margin-top:12px"><div><div class="l">${L('应付','Due')}</div><div class="v" data-notr>${money(x.tot)}</div></div><div><div class="l">${L('已付','Paid')}</div><div class="v" data-notr>${money(x.paid)}</div></div><div><div class="l">${L('审批中 / 已批准待付','In review / approved')}</div><div class="v" data-notr>${money(x.req)} / ${money(x.appr)}</div></div><div><div class="l">${L('余额','Balance')}</div><div class="v ${x.bal>0?'red':'green'}" data-notr>${money(x.bal)}</div></div></div>
    <div class="xs muted" style="margin-top:6px">${L('流程：会计申请 → 总经理批准 → 出纳付款','Flow: accountant requests → GM approves → cashier pays')}</div>
    <div class="box" style="padding:6px 16px">${x.fs.slice().sort((a,b)=>b.t-a.t).map(f=>`<div class="li" style="cursor:default;align-items:flex-start"><div style="flex:1;min-width:0"><div class="row" style="gap:8px"><b class="sm" data-notr>${money(f.amount)}</b>${stB(FN_ST,f.status)}</div>${payTrail(f)}</div><div style="flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-end">${acts(f)}</div></div>`).join('')||`<div class="sm muted" style="padding:10px 0">${L('还没有付款申请','No payment requests yet')}</div>`}</div>
-   ${(me==='acct'||me==='gm')&&x.free>0.005?`<button class="bigbtn" style="width:100%;margin-top:14px" onclick="payReqSheet('${id}')">${ic('plus',18)} ${L('提交付款申请（交总经理审批）','Request payment (for GM approval)')}</button>`:''}
+   ${me==='acct'&&x.free>0.005?`<button class="bigbtn" style="width:100%;margin-top:14px" onclick="payReqSheet('${id}')">${ic('plus',18)} ${L('提交付款申请（交总经理审批）','Request payment (for GM approval)')}</button>`:''}
    ${me!=='acct'&&me!=='gm'&&x.free>0.005?`<div class="note-y" style="margin-top:12px">${L('付款流程：会计提交申请 → 总经理批准 → 出纳付款。','Flow: the accountant requests, the GM approves, then the cashier pays.')}</div>`:''}`)}
 /* 会计：填写付款申请（金额、用途、希望付款日期、付款方式、说明） */
 function payReqSheet(po,fid){const p=DB.get('po',po),x=apOf(p),f=fid?DB.get('fin',fid):null;const max=x.free+(f?0:0);
@@ -1145,7 +1145,7 @@ function payGm(fid){const f=DB.get('fin',fid),p=DB.get('po',f.ref),x=apOf(p);if(
    <div style="font-size:30px;font-weight:800;margin-top:12px" data-notr>${moneyBase(f.amount)}</div>
    <div class="kv" style="margin-top:12px"><div><div class="l">${L('采购单应付','PO total')}</div><div class="v" data-notr>${money(x.tot)}</div></div><div><div class="l">${L('已付','Paid')}</div><div class="v" data-notr>${money(x.paid)}</div></div>
     <div><div class="l">${L('本次付后余额','Balance after this')}</div><div class="v" data-notr>${money(after)}</div></div><div><div class="l">${L('该供应商欠款合计','Owed to this supplier')}</div><div class="v" data-notr>${money(sup)}</div></div>
-    <div><div class="l">${L('采购单状态','PO status')}</div><div class="v">${L(PO_ST[p.status][0],PO_ST[p.status][1])}</div></div><div><div class="l">${L('现金余额','Cash on hand')}</div><div class="v" data-notr>${money(finSum().cash)}</div></div></div>
+    <div><div class="l">${L('采购单状态','PO status')}</div><div class="v">${L(PO_ST[p.status][0],PO_ST[p.status][1])}</div></div><div><div class="l">${L('已核对资金合计','Verified funds')}</div><div class="v" data-notr>${money(finSum().cash)}</div></div></div>
    <div class="box" style="padding:10px 14px">${payTrail(f)}</div>
    <div class="fld"><label>${L('审批意见（驳回时必填）','Comment (required to reject)')}</label><input class="inp" id="pgN" style="background:var(--card)"></div>
    <div class="sm red" id="pgE" style="margin-top:8px"></div>
@@ -1321,7 +1321,7 @@ V.report=()=>{const from=S.rpR==='today'?dayStart():S.rpR==='week'?dayStart()-((
    ${seeProfit?`<div class="box"><h4>${L('利润（估算）','Profit (estimate)')}<span class="sm muted" data-notr>${esc(CUR())}</span></h4><div class="kv">
      <div><div class="l">${L('销售收入','Revenue')}</div><div class="v" data-notr>${money(sales)}</div></div><div><div class="l">${L('销售成本','Cost of goods')}</div><div class="v" data-notr>${money(cogs)}</div></div>
      <div><div class="l">${L('毛利','Gross profit')}</div><div class="v ${sales-cogs<0?'red':'green'}" data-notr>${money(sales-cogs)}</div></div><div><div class="l">${L('毛利率','Margin')}</div><div class="v" data-notr>${sales?((sales-cogs)/sales*100).toFixed(1):'0.0'}%</div></div>
-     <div><div class="l">${L('我方承担运费','Freight we paid')}</div><div class="v" data-notr>${money(freight)}</div></div><div><div class="l">${L('运营费用（费用报销）','Operating expenses')}</div><div class="v" data-notr>${money(opex)}</div></div>
+     <div><div class="l">${L('我方承担运费','Freight we paid')}</div><div class="v" data-notr>${money(freight)}</div></div><div><div class="l">${L('已复核运营费用','Reviewed operating expenses')}</div><div class="v" data-notr>${money(opex)}</div></div>
      <div style="grid-column:1/3"><div class="l">${L('净利润（估算）= 毛利 − 我方运费 − 运营费用','Net profit (est.) = gross − freight − expenses')}</div><div class="v ${sales-cogs-freight-opex<0?'red':'green'}" style="font-size:20px" data-notr>${money(sales-cogs-freight-opex)}</div></div></div>
      <div class="xs muted" style="margin-top:8px">${L('销售成本按“含运费、清关费的到岸成本”加权平均计算','Cost of goods uses the weighted average landed cost (incl. freight & clearance)')}</div>
      </div>`:''}
@@ -1367,10 +1367,10 @@ V.me=()=>{const me=S.me;const pf=Alerts.prefs();const row=meRow;const P=plan();
    <div class="box" style="display:flex;gap:14px;align-items:center"><div class="av lg">${esc(nmP(me.name).slice(0,1))}</div><div style="min-width:0;flex:1"><div class="b" style="font-size:20px">${esc(nmP(me.name))}</div><div class="row gap6" style="margin-top:4px"><span class="badge ${ROLES[me.role].c}">${userTitle(me)}</span></div><div class="xs muted" style="margin-top:4px">${L('默认门店','Default store')}: ${esc(whName(me.wh))}</div></div></div>
    ${!can('mgmt')&&can('_pt')?`<div class="box" style="padding:4px 16px">${row('user',can('po')?L('供应商','Suppliers'):L('客户','Customers'),L('新增、修改、删除','Add, edit, delete'),"go('m_partners')")}</div>`:''}${can('mgmt')?`<div class="sec-h">${L('后台管理','Management')}</div><div class="box" style="margin-top:0;padding:4px 16px">
     ${row('users',L('账号与密码','Accounts & passwords'),L('各部门密码、新增账号、停用登录','Department passwords, new accounts, disable sign-in'),"go('m_users')")}
-    ${row('wh',L('门店与 VIP','Stores & VIP'),(P.vip?L(`VIP · ${P.limit} 个门店名额`,`VIP · ${P.limit} store slots`):L('1 个门店（新增门店需开通码）','1 store (new stores need an activation code)'))+L(` · 已用 ${Math.min(allWh().length,P.limit)}`,` · ${Math.min(allWh().length,P.limit)} in use`),"go('m_stores')")}
+    ${row('wh',L('公司仓库','Company warehouses'),L('同一公司内部仓库','Warehouses in one company')+L(` · 已用 ${Math.min(allWh().length,P.limit)}`,` · ${Math.min(allWh().length,P.limit)} in use`),"go('m_stores')")}
     ${row('gear',L('更多后台功能','More management'),L('商品资料、往来单位、系统设置、备份、日志','Products, partners, settings, backup, log'),"go('mgmt')")}</div>`:''}
    <div class="sec-h">${L('账号','Account')}</div><div class="box" style="margin-top:0;padding:4px 16px">
-    ${row('user',L('个人资料','Profile'),esc(nmP(me.name)),'profileSheet()')}${row('lock',L('修改我的密码','Change my password'),L('初始密码 666666，可改成自己的','Starting password 666666 — change it to your own'),'pwdSheet()')}${row('wh',L('默认门店','Default store'),esc(whName(me.wh)),'whSheet()')}
+    ${row('user',L('个人资料','Profile'),esc(nmP(me.name)),'profileSheet()')}${row('lock',L('修改我的密码','Change my password'),L('使用自己的独立密码','Use your individual password'),'pwdSheet()')}${row('wh',L('默认门店','Default store'),esc(whName(me.wh)),'whSheet()')}
     ${row('shield',L('自动登录（信任此设备）','Stay signed in on this device'),L('关闭后每次打开都需输入密码','Off: password needed every time'),'',sw(!!sess.trust,"const s=LS.get(SK,{});s.trust=!s.trust;LS.set(SK,s);render(false)"))}</div>
    <div class="sec-h">${L('国家 · 语言 · 货币','Country · language · currency')}</div><div class="box" style="margin-top:0;padding:4px 16px">
     ${row('pin',L('国家','Country'),`<span data-notr>${flagE(S.country)} ${esc(S.lang==='zh'?C().zh:C().en)}</span> · ${L('非洲 54 国可选','54 African countries')}`,'countrySheet()')}
@@ -1384,7 +1384,7 @@ V.me=()=>{const me=S.me;const pf=Alerts.prefs();const row=meRow;const P=plan();
     ${!isNative()&&!isStandalone()&&!WEB?row('home',L('安装到手机桌面','Install on home screen'),L('像应用一样从桌面打开','Open from your home screen like an app'),'pwaInstall()'):''}
     ${row('print',L('打印机','Printers'),L('WiFi 网络打印机，自动搜索','WiFi network printers — auto discovery'),"go('printers')")}
     ${row('shield',L('手机权限','Phone permissions'),L('定位 · 相机 · 麦克风','Location · camera · microphone'),'permSheet()')}
-    ${!isNative()?row('download',L('下载安卓安装包','Download Android app'),L('支持应用内一键更新','APK with in-app updates'),'doApk()'):''}
+    ${!isNative()?row('download',L('安装到桌面','Install to home screen'),L('当前提供网页与PWA版本','Web and PWA edition'),'doApk()'):''}
     ${row('refresh',L('检查更新','Check for updates'),`<span data-notr>v${APP_VER} · build ${APP_BUILD}</span>`,'checkUpdate(true)',hasUpd()?'<span style="width:9px;height:9px;border-radius:50%;background:var(--red)"></span>':null)}</div>
    <button class="bigbtn ghost" style="width:100%;margin-top:18px;color:var(--red)" onclick="doLogout()">${ic('logout',18)} ${L('退出登录','Sign out')}</button>
    <div class="xs muted" style="text-align:center;margin-top:14px" data-notr>v${APP_VER} · build ${APP_BUILD}</div></div>`};
@@ -1406,7 +1406,7 @@ function aboutSheet(){openSheet(`<div class="row gap"><img src="${LOGO}" class="
 /* ================= 后台管理（总经理） ================= */
 V.mgmt=()=>hdr(L('后台管理','Management'))+`<div class="pad"><div class="box" style="margin-top:6px;padding:4px 16px">
   ${meRow('users',L('账号与密码','Accounts & passwords'),L('各部门密码、新增账号、停用登录','Department passwords, new accounts, disable sign-in'),"go('m_users')")}
-  ${meRow('wh',L('门店与 VIP','Stores & VIP'),L('免费版 1 个门店，VIP 可关联 3 个或更多','Free: 1 store · VIP: 3 or more'),"go('m_stores')")}
+  ${meRow('wh',L('公司仓库','Company warehouses'),L('免费版 1 个门店，VIP 可关联 3 个或更多','Free: 1 store · VIP: 3 or more'),"go('m_stores')")}
   ${meRow('box',L('商品资料','Products'),L('新增、修改、图片、批量导入','Add, edit, photos, bulk import'),"go('m_products')")}
   ${meRow('user',L('往来单位','Customers & suppliers'),'',"go('m_partners')")}
   ${meRow('gear',L('系统设置','Settings'),L('公司名称、记账货币、运费参数','Company, ledger currency, freight rates'),"go('m_settings')")}
@@ -1414,12 +1414,11 @@ V.mgmt=()=>hdr(L('后台管理','Management'))+`<div class="pad"><div class="box
   ${meRow('doc',L('操作日志','Activity log'),'',"go('m_log')")}</div></div>`;
 V.m_users=()=>{const us=DB.all('users');const ps=positions().filter(p=>!p.del);
   return hdr(L('账号与密码','Accounts & passwords'),`<button class="icbtn" onclick="acctSheet()">${ic('plus')}</button>`)+`<div class="pad">
-   <div class="note-g" style="margin-top:4px">${L('账号按部门管理：总经办、采购部、销售部、仓储部、财务部。新增账号先选部门、再选职位，账号代码自动生成；所有账号初始密码都是 666666，登录时同一职位有多人会让本人选择姓名。总经理可在这里为任何人重设密码，也可用下面的按钮把所有人的密码统一重设。','Accounts by department. New accounts: department, then position; the code is generated. Every account starts with password 666666; when a position has several people, each picks their name at sign-in. The GM can reset anyone’s password here, or reset everyone’s below.')}</div>
-   ${S.me.role==='gm'?`<button class="bigbtn ghost" style="width:100%;margin-top:10px;height:46px;font-size:14px" onclick="pwAllSheet()">${ic('lock',16)} ${L('所有人密码统一重设','Reset everyone’s password')}</button>`:''}
+   <div class="note-g" style="margin-top:4px">${L('每位真实员工使用自己的账号及独立密码（至少8位，含字母和数字），最多10个有效账号。新增先选择部门、职位；总经理可逐人重设密码，不提供共用默认密码或批量统一密码。','Each employee uses an individual account and password (8+ characters, letters and numbers). Maximum 10 active accounts. The GM resets passwords individually; shared defaults are disabled.')}</div>
    ${DEPTS.map(d=>{const l=us.filter(u=>d.roles.includes(u.role)).sort((a,b)=>String(a.code).localeCompare(String(b.code)));const dp=ps.filter(p=>p.dept===d.id);
     return `<div class="sec-h" style="margin-top:18px"><span class="row gap6"><span class="badge ${ROLES[d.roles[0]].c}">${deptName(d)}</span><span class="xs muted">${l.length} ${L('人','')}</span></span><a onclick="acctSheet(null,'${d.id}')">+ ${L('新增账号','Add account')}</a></div>
     <div class="chips wrap" style="margin:0 0 8px">${d.roles.map(r=>`<span class="chip" style="cursor:default;font-size:12px;padding:5px 10px">${roleName(r)}</span>`).join('')}${dp.map(p=>`<span class="chip" style="font-size:12px;padding:5px 10px" onclick="S.eu=null;posSheet('${d.id}','${p.id}')">${esc(nm(p.n))} ${ic('edit',12)}</span>`).join('')}${d.roles.includes('gm')&&S.me.role!=='gm'?'':`<span class="chip" style="font-size:12px;padding:5px 10px;border:1.5px dashed var(--muted);background:transparent" onclick="S.eu=null;posSheet('${d.id}')">+ ${L('新增职位','New position')}</span>`}</div>
-    <div class="box" style="margin-top:0;padding:4px 16px">${l.map(u=>`<div class="li" onclick="acctSheet('${u.id}')"><div class="av" style="width:36px;height:36px;font-size:14px;${u.active===false?'background:#D6D3CC':''}">${esc(nmP(u.name).slice(0,1))}</div><div style="flex:1;min-width:0"><div class="b sm one">${esc(nmP(u.name))} <span class="xs muted" style="font-weight:600">${esc(userTitle(u))}</span>${u.admin&&u.role!=='gm'?` <span class="badge b-dark" style="padding:1px 7px">${L('后台','Backend')}</span>`:''}</div><div class="xs muted"><span data-notr>${esc(u.code)}</span> · ${esc(whName(u.wh))}${u.active===false?` · <b class="red">${L('已停用登录','Sign-in disabled')}</b>`:''}</div></div><button class="pill w" style="box-shadow:0 1px 3px rgba(0,0,0,.08)" onclick="event.stopPropagation();acctSheet('${u.id}')">${ic('edit',14)} ${L('重新编辑','Edit')}</button></div>`).join('')||`<div class="sm muted" style="padding:10px 0">${L('暂无账号','No accounts')}</div>`}</div>`}).join('')}</div>`};
+    <div class="box" style="margin-top:0;padding:4px 16px">${l.map(u=>`<div class="li" onclick="acctSheet('${u.id}')"><div class="av" style="width:36px;height:36px;font-size:14px;${u.active===false?'background:#D6D3CC':''}">${esc(nmP(u.name).slice(0,1))}</div><div style="flex:1;min-width:0"><div class="b sm one">${esc(nmP(u.name))} <span class="xs muted" style="font-weight:600">${esc(userTitle(u))}</span></div><div class="xs muted"><span data-notr>${esc(u.code)}</span> · ${esc(whName(u.wh))}${u.active===false?` · <b class="red">${L('已停用登录','Sign-in disabled')}</b>`:''}</div></div><button class="pill w" style="box-shadow:0 1px 3px rgba(0,0,0,.08)" onclick="event.stopPropagation();acctSheet('${u.id}')">${ic('edit',14)} ${L('重新编辑','Edit')}</button></div>`).join('')||`<div class="sm muted" style="padding:10px 0">${L('暂无账号','No accounts')}</div>`}</div>`}).join('')}</div>`};
 /* 总经理：把所有账号（含自己）的密码统一重设，默认 666666 */
 function pwAllSheet(){openSheet(`<div class="sh">${L('所有人密码统一重设','Reset everyone’s password')}</div><div class="sm" style="margin-top:8px;line-height:1.7">${L(`全部 ${DB.all('users').length} 个账号（包括您自己）的密码都会改成下面的密码，方便大家登录。之后每个人可以在“我的 → 修改密码”自己改，您也可以随时在这里为某个人单独重设。`,`All ${DB.all('users').length} accounts (including yours) get the password below. Each person can change it later under Me → Change password.`)}</div>
   <input class="inp" id="paP" style="background:var(--card);margin-top:12px;letter-spacing:3px;font-size:18px" value="666666"><div class="sm red" id="paE" style="margin-top:8px"></div>
@@ -1442,9 +1441,8 @@ function acctDraw(){const u=S.eu,id=u.id,self=S.euSelf;const depts=DEPTS.filter(
    <div class="fld"><label>${L('账号代码（自动生成，可修改）','Account code (automatic, can be changed)')}</label><input class="inp" style="background:var(--card);letter-spacing:2px" value="${esc(u.code)}" data-notr ${id?'disabled':''} oninput="S.eu.code=this.value.trim();S.euCodeTouched=true" placeholder="${L('先选部门和职位','Choose a department and position first')}"></div>
    <div class="fld"><label>${L('姓名','Name')}</label><input class="inp" style="background:var(--card)" value="${esc(nmP(u.name))}" oninput="S.eu.name=this.value"></div>
    <div class="fld"><label>${L('门店','Store')}</label><select class="inp" style="background:var(--card)" onchange="S.eu.wh=this.value">${activeWh().map(w=>`<option value="${w.id}" ${w.id===u.wh?'selected':''}>${esc(nm(w.n))}</option>`).join('')}</select></div>
-   <div class="fld"><label>${id?L('重设密码（留空不改）','Reset password (leave empty to keep)'):L('初始密码（留空 = 666666）','Starting password (empty = 666666)')}</label><input class="inp" style="background:var(--card)" id="euPw" type="text" autocomplete="new-password"></div>
+   <div class="fld"><label>${id?L('重设密码（留空不改）','Reset password (leave empty to keep)'):L('初始密码（必填，至少8位字母和数字）','Initial password (required, 8+ letters and numbers)')}</label><input class="inp" style="background:var(--card)" id="euPw" type="text" autocomplete="new-password"></div>
    ${self?'':`<div class="row between" style="margin-top:14px"><span class="sm b">${L('允许登录','Allow sign-in')}</span>${sw(u.active!==false,"S.eu.active=!(S.eu.active!==false);this.classList.toggle('on')")}</div>`}
-   ${S.me.role==='gm'&&!self?`<div class="row between" style="margin-top:14px"><div><div class="sm b">${L('授权使用后台','Allow backend access')}</div><div class="xs muted">${L('可管理账号密码、门店、商品资料等（不能授权他人、不能改总经理账号）','Can manage accounts, stores, products… (cannot grant access or edit GM accounts)')}</div></div>${sw(!!u.admin,"S.eu.admin=!S.eu.admin;this.classList.toggle('on')")}</div>`:''}
    <div class="sm red" id="euE" style="margin-top:8px"></div><button class="bigbtn" style="width:100%;margin-top:12px" onclick="acctSave()">${L('保存','Save')}</button>`)}
 /* 在部门里新增职位：起个名字，选择权限参照本部门的哪个基本职位 */
 function posSheet(dept,pid){const d=DEPTS.find(x=>x.id===dept);const p=pid?JSON.parse(JSON.stringify(posById(pid))):{id:'P'+Date.now().toString(36),dept,role:d.roles[0],n:{zh:'',en:''}};S.ep2=p;const back=!!S.eu;
@@ -1463,11 +1461,11 @@ function posDel(pid){const n=DB.all('users').filter(u=>u.pos===pid).length;if(n)
 async function acctSave(){const u=S.eu,e=$('#euE');if(!nmP(u.name))return e.textContent=L('请填写姓名','Enter a name');if(!u.role)return e.textContent=L('请选择部门和职位','Choose a department and position');if(!u.id&&!roleOfCode(u.code))return e.textContent=L('账号代码格式：6 位数字，或“6 位数字-序号”，如 444444-1','Code: 6 digits, or 6 digits-number such as 444444-1');
   try{await saveAccount(u,$('#euPw').value.trim());closeSheet();toast(L('已保存','Saved'),false);render(false)}catch(x){e.textContent=x.message}}
 V.m_stores=()=>{const P=plan(),all=allWh(),act=activeWh();const free=P.limit-Math.min(all.length,P.limit);
-  return hdr(L('门店与 VIP','Stores & VIP'))+`<div class="pad">
+  return hdr(L('公司仓库','Company warehouses'))+`<div class="pad">
    <div class="box" style="margin-top:6px;background:${P.vip?'var(--gold)':'var(--card)'}"><div class="row between"><div><div class="b" style="font-size:20px">${P.vip?L('VIP 会员','VIP member'):L('基础版','Basic')}</div>
      <div class="sm">${L(`门店名额 ${P.limit} 个 · 已用 ${Math.min(all.length,P.limit)} 个`,`${P.limit} store slot(s) · ${Math.min(all.length,P.limit)} in use`)}</div></div>${ic('star',28)}</div>
     <div class="sm" style="margin-top:10px;line-height:1.7">${L('初始可关联 1 个门店。每新增 1 个门店需要 1 个开通码：付款开通 VIP 后由平台提供开通码，在“新增门店”里输入即可。','You start with 1 store. Each additional store needs 1 activation code, provided by the platform after you pay for VIP. Enter it under “Add store”.')}</div></div>
-   <div class="sec-h">${L('门店','Stores')}<a onclick="storeEdit()">+ ${L('新增门店','Add store')}</a></div>
+   <div class="sec-h">${L('门店','Stores')}<a onclick="storeEdit()">+ ${L('新增仓库','Add warehouse')}</a></div>
    <div class="box" style="margin-top:0;padding:4px 16px">${all.map(w=>{const on=act.some(x=>x.id===w.id);return `<div class="li" onclick="storeEdit('${w.id}')"><div class="qi" style="${on?'':'opacity:.5'}">${ic('wh',18)}</div><div style="flex:1;min-width:0"><div class="b sm one">${esc(nm(w.n))}</div><div class="xs muted">${esc(nm(w.city))}</div></div>${on?`<span class="badge b-green">${L('使用中','In use')}</span>`:`<span class="badge b-grey">${L('需开通码','Needs code')}</span>`}</div>`}).join('')}</div>
    ${free>0?`<div class="note-g" style="margin-top:12px">${L(`还有 ${free} 个门店名额可用`,`${free} store slot(s) available`)}</div>`:''}
    <div style="text-align:center;margin-top:26px"><a class="xs muted" style="cursor:pointer;text-decoration:underline" onclick="platformSheet()">${L('平台运营方：生成开通码 / 调整名额','Platform operator: make codes / adjust slots')}</a></div></div>`};
@@ -1504,7 +1502,7 @@ V.m_products=()=>{const q=(S.pq||'').toLowerCase();const l=DB.all('products').fi
     <div class="cols"><div><span class="l">${L('成本','Cost')}</span><span class="v" data-notr>${moneyBase(p.cost)}</span></div><div><span class="l">${L('售价','Price')}</span><span class="v" data-notr>${moneyBase(p.price)}</span></div><div><span class="l">${L('安全','Min')}</span><span class="v" data-notr>${p.min}</span></div></div></div></div>`).join('')}</div></div>`};
 /* ===== 商品与分类：分类可自行新增 / 改名 / 删除；商品可新增 / 修改 / 删除；新商品可直接录入期初库存 ===== */
 const canProd=()=>can('mgmt')||can('po');
-const canInit=()=>S.me&&(S.me.role==='gm'||(S.me.role==='keeper'));
+const canInit=()=>false; /* 期初库存由库管盘点并独立复核入账 */
 const catKey=c=>((c&&(c.zh||c.en))||'').trim();
 /* 分类列表 = 后台维护的分类 + 商品里已用到的分类 */
 function catList(){const s=(DB.get('settings','app')||{}).cats||[];const m=new Map();s.forEach(c=>{if(catKey(c))m.set(catKey(c),{n:c,fixed:true})});
@@ -1555,7 +1553,7 @@ async function prodSave(){const p=S.ep;if(!p.n.zh.trim()&&!p.n.en.trim())return 
   await fillEn(p.n);p.unit.en=p.unit.en||p.unit.zh;if(catKey(p.cat))await fillEn(p.cat);
   const known=catList().find(c=>c.k===catKey(p.cat));if(known)p.cat={...known.n};
   const isNew=!p.id;const d=DB.put('products',p);
-  if(isNew)Object.entries(S.epOpen||{}).forEach(([wh,q])=>{if(q>0)addMove({pid:d.id,wh,qty:q,type:'init',ref:'',batch:'',exp:''})});
+  if(isNew)Object.entries(S.epOpen||{}).forEach(([wh,q])=>{if(q>0)addMove({pid:d.id,wh,qty:q,type:'init',ref:'',batch:S.epOpenBatches?.[wh]?.batch||'',exp:S.epOpenBatches?.[wh]?.exp||''})});
   closeSheet();toast(L('已保存','Saved'),false);render(false)}
 function prodDel(id){const p=DB.get('products',id);const q=qtyOf(id);
   confirmSheet(L('删除商品？','Delete this product?'),`<b>${esc(nm(p.n))}</b><br>${q?L(`当前库存 ${n2(q)}，删除后不再出现在库存和开单里；以前的单据和流水仍保留。`,`${n2(q)} on hand. It will no longer appear in stock or new documents; past documents are kept.`):L('删除后不再出现在库存和开单里；以前的单据仍保留。','It will no longer appear in stock or new documents; past documents are kept.')}`,L('删除','Delete'),()=>{
@@ -1568,7 +1566,7 @@ function upCSV(){const i=document.createElement('input');i.type='file';i.accept=
   rows.forEach(r=>{const ex=DB.all('products').find(p=>p.code===r[0]);DB.put('products',{...(ex||{batch:false,cat:{zh:'',en:''}}),code:r[0],bar:r[1]||'',n:{zh:r[2]||r[3],en:r[3]||r[2]},unit:{zh:r[4]||'',en:r[4]||''},cost:+r[5]||0,price:+r[6]||0,min:+r[7]||0,max:+r[8]||0},{quiet:n<rows.length-1});n++});
   closeSheet();toast(L(`已导入 ${n} 个商品`,`${n} products imported`),false);render(false)};i.click()}
 /* 往来单位：新增 / 修改 / 删除。采购主管管供应商、销售经理管客户、总经理（或被授权的人）管全部 */
-const ptTypes=()=>can('mgmt')?['cus','sup']:[can('so')?'cus':'',can('po')?'sup':''].filter(Boolean);
+const ptTypes=()=>can('mgmt')||S.me?.role==='acct'?['cus','sup']:[can('so')?'cus':'',can('po')?'sup':''].filter(Boolean);
 V.m_partners=()=>{const ts=ptTypes();const t0=S.params&&S.params.t;const q=(S.ptq||'').toLowerCase();
   return hdr(L('往来单位','Customers & suppliers'),`<button class="icbtn" onclick="ptEdit(null,'${t0||ts[0]}')">${ic('plus')}</button>`)+`<div class="pad">
    <input class="inp" placeholder="${L('搜索名称 / 电话','Search name / phone')}" value="${esc(S.ptq||'')}" oninput="S.ptq=this.value;clearTimeout(S._ptt);S._ptt=setTimeout(()=>{render(false);const i=$('#screen input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)" style="margin-top:6px">
