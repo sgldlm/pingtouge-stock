@@ -1,10 +1,20 @@
 {
   "name": "pingtouge-stock",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "平头哥进销存软件 · WhatsApp风格整合版（独立云端待部署）",
   "scripts": {
     "build": "python build.py",
-    "start": "python server.py"
+    "start": "python server.py",
+    "android:sync": "python build.py && python scripts/prepare_mobile.py && cap sync android",
+    "android:release": "python scripts/build_android.py"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.0",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.0"
   }
 }

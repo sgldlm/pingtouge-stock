@@ -8,7 +8,7 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs):super().__init__(*args,directory=str(ROOT/'www'),**kwargs)
     def do_GET(self):
         if self.path=='/ptg-health':
-            body=json.dumps({'app':'pingtouge-stock','version':'1.2.0'}).encode()
+            body=json.dumps({'app':'pingtouge-stock','version':'1.2.1'}).encode()
             self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
         else:super().do_GET()
     def list_directory(self,path):self.send_error(403,'Directory listing disabled')

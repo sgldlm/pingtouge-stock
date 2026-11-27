@@ -2,7 +2,7 @@
 
 为10人以内销售公司整理的独立软件，界面调整为接近 WhatsApp 的会话列表、圆形头像、浅绿消息气泡和团队工作台。
 
-当前为 v1.2.0 整合版：本机功能可运行；用户已决定本次接入独立云端，但新项目尚待创建。多人财务事务及前端云端适配尚未完成，不能作为已经上线的多人版使用。GitHub Pages 仅托管网页。
+当前为 v1.2.1 手机安装版：本机功能可运行；用户已决定本次接入独立云端，但新项目尚待创建。多人财务事务及前端云端适配尚未完成，不能作为已经上线的多人版使用。GitHub Pages 仅托管网页。
 
 ## 启动
 
@@ -42,7 +42,7 @@ GitHub Pages 只托管网页，不存储公司的业务数据。在线网页与�
 
 GitHub目标仓库：`sgldlm/pingtouge-stock`。仓库 Settings → Pages 的 Source 设为 GitHub Actions；推送后 `.github/workflows/pages.yml` 自动构建并发布。线上地址以实际部署结果为准。
 
-本次是网页及PWA版本，没有发布Android APK。独立云端准备内容位于 `supabase/`，只允许部署到新建的平头哥项目，不连接或修改华宝后台。基础迁移不开放财务写入，完整服务端业务事务仍待实现和验收。
+现在提供独立签名安卓APK、网页及PWA安装入口。独立云端准备内容位于 `supabase/`，只允许部署到新建的平头哥项目，不连接或修改华宝后台。基础迁移不开放财务写入，完整服务端业务事务仍待实现和验收。
 
 ## v1.2.0 整合版
 
@@ -61,3 +61,22 @@ GitHub目标仓库：`sgldlm/pingtouge-stock`。仓库 Settings → Pages 的 So
 “工作台 → 资金与内控核对”提供期初余额、退款、差异检查、结账和审计记录。旧数据缺成本或审批证据时提示待核对，不虚构历史经办人；旧期初成本不完整时不展示利润数值。
 
 本机版的控制服务于受信任设备上的工作流程，不构成服务端的防篡改保障。经营利润参考未覆盖全部税费、折旧、减值等调整，不能当作法定财务报表或纳税申报。
+
+
+## 安卓 APK 与手机 PWA（v1.2.1）
+
+安装页：https://sgldlm.github.io/pingtouge-stock/install.html
+
+PWA启动入口：https://sgldlm.github.io/pingtouge-stock/
+
+安卓APK下载：https://sgldlm.github.io/pingtouge-stock/app/PingtougeStock.apk
+
+包名`com.pingtouge.stock`，独立发布签名，自带完整移动页面及OCR资源；无需借用华宝App。权限在拍照、定位和录音时申请；可调用Android系统打印及文件保存选择器导出备份、表格和标签。没有索要全部文件访问、通讯录、短信、后台定位或推送权限。
+
+APK与PWA仍是独立本机数据，不会相互或跨设备自动同步。请固定使用一种入口，并每日保存完整备份。更新APK时使用同签名覆盖安装，不要先卸载。
+
+PWA通过HTTPS页面安装，并非单独的`.pwa`文件。安卓Chrome/Edge菜单选择“安装应用”或“添加到主屏幕”；iPhone用Safari分享菜单“添加到主屏幕”。首次联网完成缓存后可离线打开，语音翻译及外部地图等联网服务仍需网络。
+
+构建：`npm ci`后运行`npm run android:release`。设置`PTG_JAVA_HOME`（JDK21）、`PTG_ANDROID_SDK`（SDK36）及可选`PTG_GRADLE`。`scripts/prepare_mobile.py`生成独立移动资源目录，排除下载APK和桌面页面。`signing/`保存私有发布签名，严禁上传；缺少原签名不能给已安装版本覆盖更新。
+
+`python tests/test_mobile.py`验证PWA安装条件与离线、原生接口契约；Java通过Android release编译，APK另行校验签名及Manifest。当前未连接真机，不能把这些检查称作已完成真机拍照/录音/打印验收。

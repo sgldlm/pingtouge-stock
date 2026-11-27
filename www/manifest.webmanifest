@@ -7,8 +7,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ededed",
-  "theme_color": "#ededed",
+  "background_color": "#f6f8f7",
+  "theme_color": "#008069",
   "icons": [
     {
       "src": "icon-192.png",
@@ -22,5 +22,10 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "orientation": "any",
+  "categories": [
+    "business",
+    "productivity"
   ]
 }

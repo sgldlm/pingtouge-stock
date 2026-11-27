@@ -1,0 +1,31 @@
+平头哥进销存软件 v1.2.1 手机安装说明
+
+安卓 APK：PingtougeStock.apk，约10.6 MB，独立发布签名。
+APK直链：https://sgldlm.github.io/pingtouge-stock/app/PingtougeStock.apk
+PWA与APK安装页：https://sgldlm.github.io/pingtouge-stock/install.html
+PWA手机版入口：https://sgldlm.github.io/pingtouge-stock/
+
+安卓手机：
+1. 浏览器下载APK，打开下载文件，根据系统提示允许当前浏览器安装。
+2. 安装后打开“平头哥进销存软件”，首次创建自己的管理员和密码。
+3. App包名com.pingtouge.stock，不覆盖华宝软件。适用于Android7及以上并配备较新的Android System WebView/Chrome。
+4. 以后使用同签名APK直接覆盖安装，不要先卸载；更新前先导出账套备份。
+
+PWA：
+安卓用Chrome或Edge打开安装页，点“安装PWA到手机桌面”；若没有弹窗，浏览器菜单选择“安装应用”或“添加到主屏幕”。
+iPhone用Safari打开安装页，点分享按钮，再选“添加到主屏幕”。
+PWA是通过HTTPS网站安装的应用，不是单独下载一个.pwa文件。首次联网完成缓存后可以离线打开。
+
+数据与备份：
+独立云端尚未接通，当前仍为本机账套。APK和浏览器/PWA的数据分别保存，不会自动同步；固定一个入口使用。
+首次安装不会带入电脑或华宝的数据。如需迁移平头哥账套，请先导出自己的完整备份，在独立空白账套预览核对后恢复，禁止混并不同账套。
+APK导出备份、Excel和车辆标签时，选择手机保存文件的位置；每天备份。请勿清理应用数据或卸载后重装来更新。
+本机OCR资源已内置。拍照、定位、录音在使用时申请权限；打印使用安卓系统打印服务。
+
+验证：
+Android release编译及lintVital通过；独立签名、包名、版本、无debug标记、私钥未入包、APK资源与网页版本一致性核验通过。
+PWA安装条件、完整缓存及离线重开通过；实际APK中的网页资源和本机OCR已运行通过。
+原有财务内控回归仍通过。本轮未连接安卓真机，实际相机、GPS、录音和打印需在具体设备上验证。
+
+APK SHA-256：37fde2666e2a712f905422116343a6971a8bf15519418d046119b0a69b87fbe1
+签名证书 SHA-256：440b968af8be40870f1231f301eeda678fdd1b279d4bf6060f3801edee6c5a29

@@ -11,3 +11,13 @@ work/
 *.keystore
 *-signing.b64
 ptg_backup_*.json
+android/.gradle/
+android/local.properties
+android/**/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+signing/
+mobile-www/
+签名备份_请勿上传/
+*.p12

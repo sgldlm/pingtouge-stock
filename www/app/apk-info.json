@@ -1,0 +1,27 @@
+{
+  "app": "平头哥进销存软件",
+  "package": "com.pingtouge.stock",
+  "version": "1.2.1",
+  "versionCode": 4,
+  "bytes": 11132690,
+  "sha256": "37fde2666e2a712f905422116343a6971a8bf15519418d046119b0a69b87fbe1",
+  "certificateSha256": "440b968af8be40870f1231f301eeda678fdd1b279d4bf6060f3801edee6c5a29",
+  "releaseSigned": true,
+  "debuggable": false,
+  "privateSigningMaterialIncluded": false,
+  "bundledWebsiteMatches": true,
+  "permissions": [
+    "android.permission.INTERNET",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.ACCESS_WIFI_STATE",
+    "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.CAMERA",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.VIBRATE",
+    "com.pingtouge.stock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "physicalDeviceTest": false,
+  "cloudReady": false
+}

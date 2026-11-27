@@ -16,7 +16,7 @@ if _d: raise SystemExit('重名的全局定义 / duplicate globals: '+', '.join(
 R = pathlib.Path(__file__).parent
 css = (R/'src/app.css').read_text(encoding='utf-8') + (R/'src/pingtouge.css').read_text(encoding='utf-8')
 core = (R/'src/core.js').read_text(encoding='utf-8').replace('/*I18N*/', (R/'src/i18n.js').read_text(encoding='utf-8'))
-app = (R/'src/app.js').read_text(encoding='utf-8').replace('\nboot();', '\n' + '\n'.join((R/'src'/f).read_text(encoding='utf-8') for f in ['pingtouge.js','controls.js','workbooks.js','integrated.js','vehicle-tools.js']) + '\nboot();')
+app = (R/'src/app.js').read_text(encoding='utf-8').replace('\nboot();', '\n' + '\n'.join((R/'src'/f).read_text(encoding='utf-8') for f in ['pingtouge.js','controls.js','workbooks.js','integrated.js','vehicle-tools.js','mobile.js']) + '\nboot();')
 # 预先收集全部界面英文句子：切换到其他语言时一次翻译完，避免先英文后外文的闪动
 en = set()
 for src in (core, app):
