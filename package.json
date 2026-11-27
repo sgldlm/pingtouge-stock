@@ -1,0 +1,10 @@
+{
+  "name": "pingtouge-stock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "平头哥进销存软件 · 独立本机版",
+  "scripts": {
+    "build": "python build.py",
+    "start": "python server.py"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "appId": "com.pingtouge.stock",
+  "appName": "平头哥进销存软件",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#ededed"
+  }
+}

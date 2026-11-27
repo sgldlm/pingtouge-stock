@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+node_modules/
+work/
+验收输出/
+原始副本归档_未修改/
+*.apk
+*.jks
+*.keystore
+*-signing.b64
+ptg_backup_*.json
