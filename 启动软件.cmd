@@ -8,7 +8,7 @@ if not errorlevel 1 (
 )
 where python >nul 2>nul
 if errorlevel 1 (
-  echo 需要 Python 3。本电脑未检测到 Python，请先从 python.org 安装。
+  echo Python 3 is required. Please install it from python.org.
   pause
   exit /b 1
 )
