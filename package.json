@@ -1,8 +1,8 @@
 {
   "name": "pingtouge-stock",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "平头哥进销存软件 · 独立本机版",
+  "description": "平头哥进销存软件 · WhatsApp风格整合版（独立云端待部署）",
   "scripts": {
     "build": "python build.py",
     "start": "python server.py"

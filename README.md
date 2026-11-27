@@ -1,6 +1,8 @@
 # 平头哥进销存软件
 
-为10人以内公司整理的独立本机版，采用接近微信的浅灰页面、白色列表、绿色操作和消息气泡。
+为10人以内销售公司整理的独立软件，界面调整为接近 WhatsApp 的会话列表、圆形头像、浅绿消息气泡和团队工作台。
+
+当前为 v1.2.0 整合版：本机功能可运行；用户已决定本次接入独立云端，但新项目尚待创建。多人财务事务及前端云端适配尚未完成，不能作为已经上线的多人版使用。GitHub Pages 仅托管网页。
 
 ## 启动
 
@@ -34,13 +36,21 @@ GitHub Pages 只托管网页，不存储公司的业务数据。在线网页与�
 
 `python build.py` 生成 `www/index.html`、`www/web.html`、`www/admin/index.html`。手机入口为 `index.html`，电脑入口为 `web.html`，后台跳转到 `web.html#mgmt`。
 
-`src/controls.js` 实现岗位内控、事务、成本、资金及结账；`src/pingtouge.js` 和 `src/pingtouge.css` 为本产品外壳；核心业务代码在 `src/core.js`、`src/app.js`。不需要安装前端框架。
+`src/controls.js` 实现岗位内控、事务、成本、资金及结账；`src/integrated.js` 为独立扩展；`src/workbooks.js` 和 `src/vehicle-tools.js` 提供工作簿解析、本机OCR及车辆标签；`src/pingtouge.js` 和 `src/pingtouge.css` 为本产品外壳。核心业务代码在 `src/core.js`、`src/app.js`。
 
 `python tests/test_local.py` 运行隔离验收（需安装 Python 的 playwright，并已有 Chrome），不会操作真实业务数据库。
 
 GitHub目标仓库：`sgldlm/pingtouge-stock`。仓库 Settings → Pages 的 Source 设为 GitHub Actions；推送后 `.github/workflows/pages.yml` 自动构建并发布。线上地址以实际部署结果为准。
 
-本次是网页及PWA版本，没有发布Android APK。多人版按用户决定留到后续，不附带会修改旧系统的迁移脚本。
+本次是网页及PWA版本，没有发布Android APK。独立云端准备内容位于 `supabase/`，只允许部署到新建的平头哥项目，不连接或修改华宝后台。基础迁移不开放财务写入，完整服务端业务事务仍待实现和验收。
+
+## v1.2.0 整合版
+
+新增：请假自然日计算及独立审批；现场照片与手写签收；经独立批准的仓库调拨和双边成本守恒；补货建议；客户约定价；往来逐单对账；Excel/CSV预检及整批原子导入；车辆铭牌核验、独立VIN档案、本机OCR、条码及二维码标签；会话搜索、置顶、静音标记、归档、已读回执、转发、本人星标、头像、原文朗读、单据关联及外部联系人WhatsApp跳转。
+
+约定价目前供报价核对，不自动修改开单价格。车辆建档不增加库存。请假不直接修改工资。语音保留原声，不自动转写。云推送、音视频通话、WhatsApp平台收发和端到端加密未启用。图片/语音/签收仍占用本机存储，需每日备份。
+
+整合来源为桌面华宝项目中 `最新发布_v1.11.0` 的归档源码；保留平头哥既有内控，按功能适配，未覆盖整个旧业务层。原项目文件指纹清单用于验证只读来源未变化。
 
 ## v1.1.0 内控版
 

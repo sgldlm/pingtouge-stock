@@ -1,0 +1,82 @@
+[
+  {
+    "source": "src/core.js、app.js 基础业务",
+    "integration": "平头哥既有核心 + controls.js内控",
+    "status": "保留并回归验证"
+  },
+  {
+    "source": "enterprise.js 请假",
+    "integration": "日期计天、独立审批、重叠检查",
+    "status": "已整合"
+  },
+  {
+    "source": "enterprise.js 签收",
+    "integration": "照片、实际收货人签名、不可覆盖",
+    "status": "已整合"
+  },
+  {
+    "source": "enterprise.js 初始库存",
+    "integration": "沿用更严格库管盘点→会计→独立主管流程",
+    "status": "保留受控路径，无重复入口"
+  },
+  {
+    "source": "enterprise.js 库间调拨",
+    "integration": "独立审批和双边数量/成本守恒事务",
+    "status": "已整合"
+  },
+  {
+    "source": "enterprise.js 财务与对账",
+    "integration": "沿用资金/费用/退货退款/信用/结账内控，增加对账",
+    "status": "本机已验证，云端服务端事务待实现"
+  },
+  {
+    "source": "enterprise.js RELEASE_FINANCE_ENABLED=false候选总账",
+    "integration": "不直接启用原档案未发布的候选会计逻辑",
+    "status": "需独立实现和验收，未宣称法定财务核算完备"
+  },
+  {
+    "source": "enterprise.js 约定价和补货",
+    "integration": "客户约定价查询、补货建议",
+    "status": "已整合，约定价不自动修改单价"
+  },
+  {
+    "source": "imports.js",
+    "integration": "仅复用工作簿解析器，预览与保存改为整批事务",
+    "status": "已整合，期初库存仍走盘点审批"
+  },
+  {
+    "source": "vehicles.js、本地OCR和标签依赖",
+    "integration": "人工核验档案、本机OCR、VIN去重、标签",
+    "status": "已整合，不直接生成库存"
+  },
+  {
+    "source": "vehicles.js 云端AI识别",
+    "integration": "不调用华宝Edge Function",
+    "status": "独立项目服务未实现"
+  },
+  {
+    "source": "profiles.js",
+    "integration": "本人的圆形头像、工作台入口",
+    "status": "已整合"
+  },
+  {
+    "source": "enterprise.js 阅读回执",
+    "integration": "本人实际打开会话记录回执",
+    "status": "本机已整合，跨设备待云端接入"
+  },
+  {
+    "source": "local_speech.js",
+    "integration": "遵循既有原声语音决定，不引入自动转写模型",
+    "status": "原声保留；增加设备原文朗读"
+  },
+  {
+    "source": "webpush.js、推送注册",
+    "integration": "不复用华宝推送令牌/服务",
+    "status": "独立云端配置及私有推送待实现"
+  },
+  {
+    "source": "原数据库脚本、发布包和签名",
+    "integration": "只读核对，不复制到运行配置，不执行旧迁移",
+    "status": "与原系统隔离"
+  }
+]

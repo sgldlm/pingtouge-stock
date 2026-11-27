@@ -1,4 +1,4 @@
-const C='ptg-stock-v2',PREFIX='ptg-stock-';
+const C='ptg-stock-v3',PREFIX='ptg-stock-';
 const ASSETS=['./','index.html','web.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png','logo.svg','offline.html'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

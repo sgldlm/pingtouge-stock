@@ -90,10 +90,10 @@ const Alerts={
   prefs(){return Object.assign({order:true,low:true,ship:true,logi:true,fin:true},LS.get('prefs_'+(S.me&&S.me.id),{}))},
   add(n,show,t){const a=this.list();if(n.key&&a.some(x=>x.key===n.key))return;n.id=uid('n');n.t=n.t||Date.now();a.unshift(n);this.save(a);if(show)banner(n)},
   scan(rows,show=true){if(!S.me)return;const pf=this.prefs();
-    rows.forEach(({k,d})=>{if(d.by===S.me.id)return;
+    rows.forEach(({k,d})=>{if(d.by===S.me.id&&['msg','att'].includes(k))return;const _add=this.add.bind(this);const self={add:(n,s)=>{n.t=show?Date.now():(d.u||d.t);_add(n,s)}};
       if(k==='att'&&can('att_view')&&d.by!==S.me.id)self.add({key:'at'+d.id,ic:'pin',c:'var(--gold)',zh:`${userName(d.by)} ${ATT_T[d.type][0]} · ${d.addr||''}`,en:`${userName(d.by)} ${ATT_T[d.type][1]} · ${d.addr||''}`,go:['att_stats',{}]},show&&d.type!=='visit');
       if(k==='msg'){if(show&&!d.rc&&(!d.mem||d.mem.includes(S.me.id))&&!(S.view==='chat_room'&&S.chId===d.ch)&&Date.now()-d.t<60e3){const c=chGet(d.ch);const at=(d.at||[]).includes(S.me.id)||(d.at||[]).includes('all');
-        const txt=(c&&c.type!=='dm'?chName(c)+' · ':'')+userName(d.by)+'：'+(d.voice?L('[语音]','[Voice]')+(d.text?' '+d.text:''):d.img?L('[图片]','[Photo]'):d.loc?L('[位置]','[Location]'):d.text);banner({ic:'chat',c:at?'var(--red)':'var(--green)',zh:(at?'[有人@你] ':'')+txt,en:(at?'[Mentioned] ':'')+txt,go:['chat_room',{ch:d.ch}]})}return}const _add=this.add.bind(this);const self={add:(n,s)=>{n.t=show?Date.now():(d.u||d.t);_add(n,s)}};
+        const txt=(c&&c.type!=='dm'?chName(c)+' · ':'')+userName(d.by)+'：'+(d.voice?L('[语音]','[Voice]')+(d.text?' '+d.text:''):d.img?L('[图片]','[Photo]'):d.loc?L('[位置]','[Location]'):d.text);banner({ic:'chat',c:at?'var(--red)':'var(--green)',zh:(at?'[有人@你] ':'')+txt,en:(at?'[Mentioned] ':'')+txt,go:['chat_room',{ch:d.ch}]})}return}
       if(k==='so'&&d.status==='submitted'&&own('so_fin'))self.add({key:'so'+d.id+'f'+(d.u||''),ic:'calc',c:'var(--purple)',zh:`销售单 ${d.no} 待财务审核（${d.pay==='credit'?'赊账':'现款'}）· ${pnL(d.cus,'zh')}`,en:`Order ${d.no} needs finance review (${d.pay==='credit'?'credit':'cash'})`,go:['so_view',{id:d.id}]},show);
       if(k==='so'&&d.status==='credit_gm'&&['gm','ops'].includes(S.me.role))self.add({key:'so'+d.id+'g',ic:'calc',c:'var(--red)',zh:`赊账销售单 ${d.no} 待您审批 · ${pnL(d.cus,'zh')}`,en:`Credit order ${d.no} needs your approval`,go:['so_view',{id:d.id}]},show);
       if(k==='so'&&d.status==='rejected'&&d.by===S.me.id)self.add({key:'so'+d.id+'r'+(d.u||''),ic:'x',c:'var(--red)',zh:`销售单 ${d.no} 被驳回：${d.rj||''}`,en:`Order ${d.no} rejected: ${d.rj||''}`,go:['so_view',{id:d.id}]},show);
@@ -265,7 +265,7 @@ function chUnreadOf(id){const r=chRead()[id]||0;return DB.all('msg').filter(m=>m
 function chatUnread(){if(!S.me)return 0;return chList().reduce((a,c)=>a+chUnreadOf(c.id),0)}
 function chMarkRead(id){const r=chRead();const last=chMsgs(id).slice(-1)[0];r[id]=Math.max(r[id]||0,last?last.t:Date.now());LS.set('rd_'+meId(),r)}
 function chMemNames(c){return c.mem?c.mem.map(u=>userName(u)).join('、'):L('全体同事','Everyone')}
-const avatar=(uid,sz=36)=>{const u=DB.get('users',uid)||{};const n=nmP(u.name)||'?';return `<div class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.4)}px;flex:none;background:${ROLE_COLOR[u.role]||'#888'};color:#fff">${esc(n.slice(0,1))}</div>`};
+let avatar=(uid,sz=36)=>{const u=DB.get('users',uid)||{};const n=nmP(u.name)||'?';return `<div class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.4)}px;flex:none;background:${ROLE_COLOR[u.role]||'#888'};color:#fff">${esc(n.slice(0,1))}</div>`};
 /* 翻译：按阅读者的语言显示译文（缓存，不重复请求） */
 const CTRC=new Map(Object.entries(LS.get('ctr',{})));let _trSave=0;
 /* 双语：每条消息都显示“原文 + 中文 / 英文”，读者手机若是第三种语言再加一行。发送时翻译一次并保存在消息里，所有人看到同一份译文 */
